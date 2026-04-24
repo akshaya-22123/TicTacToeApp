@@ -1,38 +1,36 @@
+import java.util.Random;
 import java.util.Scanner;
 
-/**
- * TicTacToe
- * Covers UC1–UC6:
- * UC1: Initialize and print board
- * UC2: Toss and assign symbols
- * UC3: Read user slot input
- * UC4: Map slot to row/column
- * UC5: Validate move
- * UC6: Place move on board
- */
 public class TicTacToe {
-
     static char[][] board = new char[3][3];
     static char humanSymbol, computerSymbol;
 
     public static void main(String[] args) {
         initializeBoard();
-        printBoard();
-
         assignSymbols();
+        printBoard();
 
         Scanner scanner = new Scanner(System.in);
-        System.out.print("Enter a slot number (1–9): ");
-        int slot = scanner.nextInt();
 
-        int[] position = mapSlotToPosition(slot);
-        if (validateMove(position[0], position[1])) {
-            placeMove(position[0], position[1], humanSymbol);
-        } else {
-            System.out.println("Invalid move! Try again.");
+        // Simple loop until board is full (no win-check yet)
+        for (int turn = 0; turn < 9; turn++) {
+            if (turn % 2 == 0) { // Human turn
+                System.out.print("Enter a slot number (1–9): ");
+                int slot = scanner.nextInt();
+                int[] pos = mapSlotToPosition(slot);
+
+                if (validateMove(pos[0], pos[1])) {
+                    placeMove(pos[0], pos[1], humanSymbol);
+                } else {
+                    System.out.println("Invalid move! Try again.");
+                    turn--; // retry same turn
+                }
+            } else { // Computer turn
+                computerMove();
+            }
+            printBoard();
         }
-
-        printBoard();
+        scanner.close();
     }
 
     // UC1: Initialize board
@@ -88,5 +86,24 @@ public class TicTacToe {
     // UC6: Place move
     static void placeMove(int row, int col, char symbol) {
         board[row][col] = symbol;
+    }
+
+    // UC7: Computer makes random valid move
+    static void computerMove() {
+        Random rand = new Random();
+        int slot, row, col;
+
+        while (true) {
+            slot = rand.nextInt(9) + 1; // 1–9
+            int[] pos = mapSlotToPosition(slot);
+            row = pos[0];
+            col = pos[1];
+
+            if (validateMove(row, col)) {
+                placeMove(row, col, computerSymbol);
+                System.out.println("Computer placed at slot " + slot);
+                break;
+            }
+        }
     }
 }
