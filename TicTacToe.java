@@ -4,6 +4,8 @@ import java.util.Scanner;
 public class TicTacToe {
     static char[][] board = new char[3][3];
     static char humanSymbol, computerSymbol;
+    static boolean isHumanTurn = true;
+    static boolean gameOver = false;
 
     public static void main(String[] args) {
         initializeBoard();
@@ -12,23 +14,36 @@ public class TicTacToe {
 
         Scanner scanner = new Scanner(System.in);
 
-        // Simple loop until board is full (no win-check yet)
-        for (int turn = 0; turn < 9; turn++) {
-            if (turn % 2 == 0) { // Human turn
+        while (!gameOver) {
+            if (isHumanTurn) {
                 System.out.print("Enter a slot number (1–9): ");
                 int slot = scanner.nextInt();
                 int[] pos = mapSlotToPosition(slot);
 
                 if (validateMove(pos[0], pos[1])) {
                     placeMove(pos[0], pos[1], humanSymbol);
+                    isHumanTurn = false;
                 } else {
                     System.out.println("Invalid move! Try again.");
-                    turn--; // retry same turn
+                    continue; // retry same turn
                 }
-            } else { // Computer turn
+            } else {
                 computerMove();
+                isHumanTurn = true;
             }
+
             printBoard();
+
+            if (checkWin(humanSymbol)) {
+                System.out.println("Human wins!");
+                gameOver = true;
+            } else if (checkWin(computerSymbol)) {
+                System.out.println("Computer wins!");
+                gameOver = true;
+            } else if (isBoardFull()) {
+                System.out.println("It's a draw!");
+                gameOver = true;
+            }
         }
         scanner.close();
     }
@@ -105,5 +120,41 @@ public class TicTacToe {
                 break;
             }
         }
+    }
+
+    // UC8: Check win condition
+    static boolean checkWin(char symbol) {
+        // Rows
+        for (int row = 0; row < 3; row++) {
+            if (board[row][0] == symbol && board[row][1] == symbol && board[row][2] == symbol) {
+                return true;
+            }
+        }
+        // Columns
+        for (int col = 0; col < 3; col++) {
+            if (board[0][col] == symbol && board[1][col] == symbol && board[2][col] == symbol) {
+                return true;
+            }
+        }
+        // Diagonals
+        if (board[0][0] == symbol && board[1][1] == symbol && board[2][2] == symbol) {
+            return true;
+        }
+        if (board[0][2] == symbol && board[1][1] == symbol && board[2][0] == symbol) {
+            return true;
+        }
+        return false;
+    }
+
+    // UC8: Check draw condition
+    static boolean isBoardFull() {
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 3; col++) {
+                if (board[row][col] == '-') {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 }
