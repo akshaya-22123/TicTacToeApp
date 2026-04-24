@@ -1,23 +1,28 @@
 /**
  * TicTacToe
- * UC4 converts a user-entered slot number (1–9) into corresponding
- * row and column indices of a 2D array.
+ * UC5 validates whether a move is inside the board boundaries
+ * and whether the selected cell is empty.
  */
 public class TicTacToe {
 
+    static char[][] board = {
+        {'-', '-', '-'},
+        {'-', '-', '-'},
+        {'-', '-', '-'}
+    };
+
     public static void main(String[] args) {
-        int slot = 7; // example slot
-        System.out.println("Row: " + getRowFromSlot(slot));
-        System.out.println("Column: " + getColFromSlot(slot));
+        // Example test: row=1, col=1
+        System.out.println(isValidMove(1, 1)); // should return true initially
     }
 
-    // Converts slot number into row index (0–2)
-    static int getRowFromSlot(int slot) {
-        return (slot - 1) / 3;  // integer division
-    }
-
-    // Converts slot number into column index (0–2)
-    static int getColFromSlot(int slot) {
-        return (slot - 1) % 3;  // modulo operation
+    // Checks if the given row and column are within bounds and if the cell is empty
+    static boolean isValidMove(int row, int col) {
+        // Check boundaries
+        if (row < 0 || row > 2 || col < 0 || col > 2) {
+            return false;
+        }
+        // Check if cell is empty
+        return board[row][col] == '-';
     }
 }
